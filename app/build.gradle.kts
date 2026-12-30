@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,11 +7,35 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
+}
+
+fun signingProp(propKey: String, envKey: String): String? {
+    val fromFile = keystoreProps.getProperty(propKey)?.trim()
+    if (!fromFile.isNullOrEmpty()) return fromFile
+    return System.getenv(envKey)?.trim()?.takeIf { it.isNotEmpty() }
+}
+
+val releaseStoreFilePath = signingProp("storeFile", "VOICETASK_KEYSTORE_PATH")
+val releaseStorePassword = signingProp("storePassword", "VOICETASK_KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingProp("keyAlias", "VOICETASK_KEY_ALIAS")
+val releaseKeyPassword = signingProp("keyPassword", "VOICETASK_KEY_PASSWORD")
+val hasReleaseSigning = !releaseStoreFilePath.isNullOrEmpty() &&
+    !releaseStorePassword.isNullOrEmpty() &&
+    !releaseKeyAlias.isNullOrEmpty() &&
+    !releaseKeyPassword.isNullOrEmpty()
+
 android {
     namespace = "com.voicetaskbreakdown.app"
     compileSdk = 35
 
     defaultConfig {
+        // NOTE: Confirm this unique applicationId before your very first Google Play upload
+        // (Google Play locks applicationId permanently after the first release).
         applicationId = "com.voicetaskbreakdown.app"
         minSdk = 26
         targetSdk = 35
@@ -22,13 +48,28 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFilePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

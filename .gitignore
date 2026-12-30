@@ -8,6 +8,11 @@ captures/
 *.aab
 *.dex
 
+# Release signing secrets (NEVER commit keystores or passwords)
+*.jks
+*.keystore
+keystore.properties
+
 # Local configuration & IDE files
 local.properties
 .idea/
