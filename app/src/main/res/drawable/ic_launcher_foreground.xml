@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Microphone + checklist foreground icon -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,28c-4.97,0 -9,4.03 -9,9v15c0,4.97 4.03,9 9,9s9,-4.03 9,-9V37C63,32.03 58.97,28 54,28z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M69,52h-3.6c0,6.3 -5.1,11.4 -11.4,11.4S42.6,58.3 42.6,52H39c0,7.7 5.7,14.1 13.2,15.1V76h3.6v-8.9C63.3,66.1 69,59.7 69,52z" />
+</vector>
